@@ -417,7 +417,12 @@ function load(i){
   progress();save("sura",i);
   if("mediaSession" in navigator)navigator.mediaSession.metadata=new MediaMetadata({title:"سورة "+S[i],artist:"القارئ محمد عبادة",artwork:[{src:art,sizes:"640x640",type:"image/webp"}]});
 }
-const play=()=>{body.classList.add("started");audio.play().catch(()=>{})};
+const play=()=>{
+  body.classList.add("started");
+  audio.play().catch(e=>{
+    alert("Audio Error: "+e.name+" - "+e.message);
+  });
+};
 const go=i=>{if(i>=0&&i<114){load(i);play()}};
 const open=i=>{go(i);$("full").classList.add("open");pushS({v:body.dataset.v||"home",full:1})};
 const toggle=()=>audio.paused?play():audio.pause();
