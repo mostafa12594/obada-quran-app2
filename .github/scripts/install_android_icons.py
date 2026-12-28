@@ -1,14 +1,6 @@
 #!/usr/bin/env python3
 """
 Generate Android launcher icon PNGs from assets/icon-only.png.
-
-Expected source:
-  assets/icon-only.png
-
-Generated resources:
-  android/app/src/main/res/mipmap-{mdpi,hdpi,xhdpi,xxhdpi,xxxhdpi}/
-    ic_launcher.png
-    ic_launcher_round.png
 """
 from pathlib import Path
 import subprocess
@@ -17,14 +9,32 @@ import sys
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / "assets" / "icon-only.png"
 RES = ROOT / "android" / "app" / "src" / "main" / "res"
+VENDOR = ROOT / ".github" / "scripts" / "_python_packages"
 
-def ensure_pillow():
+
+def load_pillow():
     try:
-        from PIL import Image, ImageOps  # noqa: F401
-        return
+        from PIL import Image, ImageOps
+        return Image, ImageOps
     except ImportError:
-        print("Pillow is missing; installing it...")
-        subprocess.check_call([sys.executable, "-m", "pip", "install", "Pillow"])
+        print("Pillow is missing; installing it into the script's local package folder...")
+        VENDOR.mkdir(parents=True, exist_ok=True)
+        subprocess.check_call([
+            sys.executable, "-m", "pip", "install",
+            "--disable-pip-version-check",
+            "--target", str(VENDOR),
+            "Pillow",
+        ])
+        sys.path.insert(0, str(VENDOR))
+        try:
+            from PIL import Image, ImageOps
+            return Image, ImageOps
+        except ImportError as exc:
+            raise SystemExit(
+                "ERROR: Pillow installation completed, but this Python process "
+                "still cannot import PIL. Check the Python setup in the workflow."
+            ) from exc
+
 
 def main():
     if not SOURCE.is_file():
@@ -36,11 +46,10 @@ def main():
     if not RES.is_dir():
         raise SystemExit(
             f"ERROR: Android resources folder not found: {RES}\n"
-            "Run the Capacitor Android setup/sync step before this script."
+            "Make sure the workflow creates/syncs the Android project before this step."
         )
 
-    ensure_pillow()
-    from PIL import Image, ImageOps
+    Image, ImageOps = load_pillow()
 
     sizes = {
         "mdpi": 48,
@@ -66,6 +75,7 @@ def main():
             print(f"Created launcher icons: {folder}")
 
     print("Android launcher icons generated successfully.")
+
 
 if __name__ == "__main__":
     main()
