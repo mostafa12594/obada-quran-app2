@@ -1,0 +1,14 @@
+{
+  "appId": "com.obada.quran",
+  "appName": "Mohamed Obada",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "MediaSession": {
+      "foregroundService": "during-playback"
+    }
+  }
+}
